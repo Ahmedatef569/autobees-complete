@@ -1,0 +1,648 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أوتوبيس كومبليت • لعبة أوتوبيس كومبليت على الويب</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Cairo", "system-ui", "ui-sans-serif"],
+            body: ["Tajawal", "Cairo", "system-ui", "ui-sans-serif"],
+          },
+          boxShadow: { glow: "0 0 0 1px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.25), 0 0 60px rgba(59,130,246,.3)" },
+        }
+      }
+    }
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bungee&family=Cairo:wght@500;700&family=Tajawal:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/main_192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/main_512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+
+<body class="min-h-screen">
+  <header class="sticky top-0 z-40">
+    <div class="glass px-4 md:px-8 py-3">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img id="brandIcon" src="icons/brand.svg" alt="brand"
+            class="w-10 h-10 rounded-2xl border border-white/10 p-1 bg-white/5" />
+          <div>
+            <h1 class="font-display text-xl md:text-2xl leading-tight brand-gradient">أوتوبيس كومبليت</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="scorebar" class="hidden md:flex items-center gap-2 text-sm">
+            <span class="px-2 py-1 rounded-lg chip">الجولة: <b id="roundNo">-</b></span>
+            <span class="px-2 py-1 rounded-lg chip">الحرف: <b id="currentLetter">-</b></span>
+            <span class="px-2 py-1 rounded-lg chip">مجموعي الكلي: <b id="myTotal">0</b></span>
+          </div>
+          <button id="refreshBtn"
+            class="w-9 h-9 rounded-full bg-white/10 border border-white/5 flex items-center justify-center hover:bg-white/20 transition active:scale-95 text-cyan-400"
+            title="تحديث الصفحة">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M8 16H3v5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 md:px-8 py-6 space-y-6">
+    <!-- Setup -->
+    <section id="setupView" class="glass rounded-2xl p-5 md:p-7">
+      <div class="text-center mb-6">
+        <h2 class="font-display text-2xl mb-2">مرحباً بك!</h2>
+        <p class="text-white/70">اختر طريقة اللعب للبدء</p>
+      </div>
+
+      <div class="space-y-4 max-w-2xl mx-auto">
+        <!-- Create Game Card -->
+        <div
+          class="rounded-2xl glass2 overflow-hidden transition-all duration-300 border border-white/5 shadow-lg group"
+          id="createGameCard">
+          <button id="toggleCreateBtn"
+            class="w-full p-4 flex items-center justify-between text-right hover:bg-white/5 transition-colors">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 grid place-items-center shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  class="text-white">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display text-lg group-hover:text-cyan-400 transition-colors">إنشاء لعبة جديدة</h3>
+                <p class="text-xs text-white/50">ابدأ غرفة جديدة وادعُ أصدقائك</p>
+              </div>
+            </div>
+            <svg id="arrowCreate" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="text-white/30 transform transition-transform duration-300">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="createGameForm" class="hidden px-4 pb-4 pt-1 border-t border-white/5 bg-black/10">
+            <div class="space-y-3 mt-3">
+              <div>
+                <label class="block text-sm text-white/80 mb-1">اسمك</label>
+                <input id="creatorName" type="text"
+                  class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60 transition-colors"
+                  placeholder="اكتب اسمك للمشاركة" />
+              </div>
+              <div>
+                <label class="block text-sm text-white/80 mb-1">نوع اللعبة</label>
+                <div class="relative">
+                  <select id="modeSelect"
+                    class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60 appearance-none transition-colors">
+                    <option>حروف كومبليت</option>
+                    <option>آخر حرف كومبليت</option>
+                    <option>سيما كومبليت</option>
+                    <option>افيهات كومبليت</option>
+                    <option>كورة كومبليت</option>
+                    <option>كوِّن كلمة</option>
+                    <option>راندم كومبليت</option>
+                    <option>كروت كومبليت</option>
+                    <option>ستوري كومبليت</option>
+                    <option>Hang Man</option>
+                  </select>
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-white/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <button id="createBtn"
+                class="w-full mt-2 px-4 py-3 rounded-xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:opacity-95 shadow-glow font-bold text-white transition-all active:scale-[0.98]">
+                إنشاء الغرفة الآن
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Join Game Card -->
+        <div
+          class="rounded-2xl glass2 overflow-hidden transition-all duration-300 border border-white/5 shadow-lg group"
+          id="joinGameCard">
+          <button id="toggleJoinBtn"
+            class="w-full p-4 flex items-center justify-between text-right hover:bg-white/5 transition-colors">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 grid place-items-center shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  class="text-white">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display text-lg group-hover:text-emerald-400 transition-colors">الانضمام لغرفة</h3>
+                <p class="text-xs text-white/50">لديك رمز غرفة؟ انضم هنا</p>
+              </div>
+            </div>
+            <svg id="arrowJoin" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="text-white/30 transform transition-transform duration-300">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="joinGameForm" class="hidden px-4 pb-4 pt-1 border-t border-white/5 bg-black/10">
+            <div class="space-y-3 mt-3">
+              <div>
+                <label class="block text-sm text-white/80 mb-1">اسمك</label>
+                <input id="joinerName" type="text"
+                  class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60 transition-colors"
+                  placeholder="اكتب اسمك للمشاركة" />
+              </div>
+              <div>
+                <label class="block text-sm text-white/80 mb-1">رمز الغرفة</label>
+                <input id="roomCode" type="text"
+                  class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60 uppercase tracking-widest text-center font-mono text-lg transition-colors"
+                  placeholder="CODE" maxlength="6" />
+              </div>
+              <button id="joinBtn"
+                class="w-full mt-2 px-4 py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:opacity-95 shadow-glow font-bold text-white transition-all active:scale-[0.98]">
+                انضم الآن
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lobby -->
+    <section id="lobbyView" class="hidden glass rounded-2xl p-5 md:p-7 space-y-5">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl">غرفة: <span id="gameCodeLabel"
+              class="tracking-widest font-mono px-2 py-1 rounded-lg bg-white/10 border border-white/15"></span></h2>
+          <p class="text-white/70">انسخ الكود وشاركه مع أصدقائك.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="letterPickerWrap" class="hidden flex items-center gap-2">
+            <label class="text-sm text-white/80">اختر الحرف</label>
+            <select id="letterPicker"
+              class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"></select>
+          </div>
+          <button id="startRoundBtn"
+            class="px-4 py-2 rounded-xl bg-gradient-to-l from-violet-500 to-fuchsia-600 hover:opacity-95 shadow-glow">ابدأ
+            الجولة</button>
+          <button id="copyLinkBtn" class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15">نسخ
+            الكود</button>
+          <button id="enterGameBtn"
+            class="px-4 py-2 rounded-xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:opacity-95 shadow-glow">ادخل
+            للعبة</button>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 rounded-xl glass2 p-4">
+          <h3 class="font-display text-lg mb-3">اللاعبون</h3>
+          <div id="playersList" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="rounded-xl glass2 p-4">
+          <h3 class="font-display text-lg mb-3">إعدادات الغرفة</h3>
+          <div class="space-y-2 text-sm">
+            <div>النوع: <b id="modeLabel">-</b></div>
+            <div>المضيف: <b id="hostLabel">-</b></div>
+            <div>الرابط: <span id="shareUrl" class="text-cyan-300 break-all"></span></div>
+          </div>
+        </div>
+      </div>
+      <div id="cardsLobbyConfig" class="hidden rounded-xl glass2 p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <h3 class="font-display text-lg">إعدادات كروت كومبليت</h3>
+          <span class="text-xs text-white/60">يظهر هذا القسم للمضيف فقط</span>
+        </div>
+        <div class="grid md:grid-cols-3 gap-3">
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">عدد الكروت لكل لاعب</label>
+            <select id="cardsLobbyHand"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="5">5 كروت (4 أحرف + جوكر)</option>
+              <option value="10">10 كروت (8 أحرف + 2 جوكر)</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">عدد الكروت على الطاولة</label>
+            <select id="cardsLobbyTable"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="3">3 كروت</option>
+              <option value="4">4 كروت</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">الوقت لكل لاعب</label>
+            <select id="cardsLobbyTimer"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="15">15 ثانية</option>
+              <option value="30">30 ثانية</option>
+              <option value="60">دقيقة واحدة</option>
+              <option value="0">وقت مفتوح</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="hangmanLobbyConfig" class="hidden rounded-xl glass2 p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <h3 class="font-display text-lg">إعدادات Hang Man</h3>
+          <span class="text-xs text-white/60">تظهر هذه الإعدادات للمضيف فقط</span>
+        </div>
+        <div class="grid md:grid-cols-3 gap-3">
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">اللغة</label>
+            <select id="hangmanLangSelect"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="arabic">عربي</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">عدد الحروف</label>
+            <select id="hangmanLengthSelect"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="3_letters">ثلاث حروف</option>
+              <option value="4_letters">أربع حروف</option>
+              <option value="5_letters">خمس حروف</option>
+              <option value="random">عشوائي</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm text-white/80">مستوى اللعبة</label>
+            <select id="hangmanDifficultySelect"
+              class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+              <option value="easy">Easy (إظهار حرفين)</option>
+              <option value="medium">Medium (إظهار حرف واحد)</option>
+              <option value="hard">Hard (إخفاء الكلمة بالكامل)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section id="gameView" class="hidden space-y-5">
+      <div
+        class="glass rounded-2xl p-5 md:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img id="modeIcon" class="w-14 h-14 rounded-2xl border border-white/10 p-2 bg-white/5" alt="mode"
+            src="icons/brand.svg" />
+          <div class="round-info">
+            <div class="round-meta text-white/80 text-sm">الجولة <span id="roundNo2">-</span> • <span
+                id="modeBadge">-</span></div>
+            <div class="round-detail">
+              <span class="round-label">تفاصيل الجولة:</span>
+              <span id="letterText" class="round-highlight">-</span>
+              <span id="roundExtra" class="round-extra"></span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="headerLetterPickerWrap" class="hidden flex items-center gap-2">
+            <label class="text-sm text-white/80">الحرف القادم</label>
+            <select id="headerLetterPicker"
+              class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"></select>
+            <button id="newRoundBtn"
+              class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15">بدء جولة جديدة</button>
+          </div>
+          <button id="copyCodeBtn"
+            class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/15 hidden">نسخ
+            الكود</button>
+          <button id="endGameBtn"
+            class="px-3 py-1.5 rounded-lg bg-gradient-to-l from-rose-500 to-red-600 hover:opacity-95 shadow-glow hidden">إنهاء
+            اللعبة</button>
+          <button id="completeBtn"
+            class="px-4 py-2 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:opacity-95 shadow-glow hidden">كومبليت</button>
+        </div>
+      </div>
+
+
+      <!-- Cards Mode Stage -->
+      <div id="cardsStage" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 md:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h3 class="font-display text-lg mb-1">كروت الطاولة</h3>
+              <p id="cardsStatusText" class="text-white/60 text-sm">بانتظار بدء الجولة.</p>
+            </div>
+            <div class="cards-meta flex flex-wrap items-center gap-2">
+              <span class="cards-chip">رقم الدور: <b id="cardsTurnNumber">-</b></span>
+              <span class="cards-chip">الدور الحالي: <b id="cardsTurnName">-</b></span>
+              <span class="cards-chip">الكروت المتبقية: <b id="cardsTurnRemaining">-</b></span>
+              <span id="cardsTimerBlock" class="cards-chip hidden">الوقت المتبقي: <b id="cardsTimer">--:--</b></span>
+            </div>
+          </div>
+          <div id="cardsTable" class="cards-table grid gap-4 md:grid-cols-4"></div>
+          <div id="cardsLastPlay" class="cards-lastplay hidden">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+              <div>الكلمة الأخيرة: <span id="cardsLastWord" class="cards-lastword">-</span></div>
+              <div class="text-sm text-white/60" id="cardsLastPlayer"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div id="cardsPlayerPanel" class="glass rounded-2xl p-4 md:p-6 space-y-4">
+            <div>
+              <h3 class="font-display text-lg mb-1">كروتي</h3>
+              <p class="text-white/60 text-sm">اكتب الكلمة، ثم اضغط مرتين على الكارت من يدك، ثم اختر كارت الطاولة واضغط
+                «العب الكارت».</p>
+            </div>
+            <div id="cardsHand" class="cards-hand flex flex-wrap gap-2"></div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div class="space-y-2">
+                <label class="block text-sm text-white/80">الكلمة</label>
+                <input id="cardsWordInput" type="text"
+                  class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"
+                  placeholder="اكتب الكلمة التي ستكوّنها" />
+              </div>
+              <div id="cardsJokerWrap" class="space-y-2 hidden">
+                <label class="block text-sm text-white/80">حرف الجوكر</label>
+                <select id="cardsJokerSelect"
+                  class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"></select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="cardsPlayBtn" class="cards-btn-primary px-4 py-2 rounded-xl">العب الكارت</button>
+              <button id="cardsPassBtn" class="cards-btn-secondary px-4 py-2 rounded-xl">Pass</button>
+              <button id="cardsSwitchBtn" class="cards-btn-secondary px-4 py-2 rounded-xl">Switch</button>
+            </div>
+            <p class="text-xs text-white/50">يمكنك استخدام زر Switch مرة واحدة فقط في الجولة.</p>
+          </div>
+          <div id="cardsHostPanel" class="glass rounded-2xl p-4 md:p-6 space-y-4">
+            <div>
+              <h3 class="font-display text-lg mb-1">لوحة المضيف</h3>
+              <p class="text-white/60 text-sm">تظهر هذه الأدوات للمضيف لإدارة الجولة والتحقق من الكلمات.</p>
+            </div>
+            <div id="cardsPendingBlock" class="cards-pending hidden space-y-3">
+              <div>
+                <div class="text-sm text-white/70">الكلمة المقترحة</div>
+                <div id="cardsPendingWord" class="cards-pending-word">-</div>
+                <div id="cardsPendingInfo" class="text-xs text-white/50"></div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="cardsApproveBtn" class="cards-btn-primary px-4 py-2 rounded-xl">انتقل للاعب التالي</button>
+                <button id="cardsRejectBtn" class="cards-btn-danger px-4 py-2 rounded-xl">إعادة الكارت للاعب</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="cardsForceNextBtn" class="cards-btn-secondary px-4 py-2 rounded-xl">تخطي اللاعب</button>
+              <button id="cardsHostFinishBtn" class="cards-btn-danger px-4 py-2 rounded-xl">إنهاء الجولة</button>
+            </div>
+            <div id="cardsHostNotes" class="text-xs text-white/50 space-y-1">
+              <div>استخدم «إعادة الكارت» إذا كانت الكلمة غير صحيحة ليعود الكارت إلى اللاعب.</div>
+              <div>زر «تخطي اللاعب» متاح عند انتهاء الوقت أو تعثر اللاعب.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cardsResults" class="hidden glass rounded-2xl p-4 md:p-6 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <h3 class="font-display text-lg">نتائج الجولة</h3>
+            <span id="cardsResultsMeta" class="text-sm text-white/60"></span>
+          </div>
+          <div id="cardsResultsRound">
+            <h4 class="text-sm text-white/70 mb-1">نتائج هذه الجولة</h4>
+            <div id="cardsResultsList" class="space-y-2"></div>
+          </div>
+          <div id="cardsResultsTotals" class="hidden">
+            <h4 class="text-sm text-white/70 mb-1">الترتيب التراكمي</h4>
+            <div id="cardsAggregateList" class="space-y-2"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="cardsStartNextBtn" class="cards-btn-primary px-4 py-2 rounded-xl hidden">بدء جولة جديدة</button>
+            <button id="cardsReturnBtn" class="cards-btn-secondary px-4 py-2 rounded-xl hidden">العودة إلى
+              اللوبي</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Mode Stage -->
+      <div id="storyStage" class="hidden space-y-4">
+        <div id="storySetup" class="hidden story-panel glass rounded-2xl p-4 md:p-6 space-y-3">
+          <div>
+            <h3 class="font-display text-lg mb-1">ستوري كومبليت</h3>
+            <p class="text-white/60 text-sm">اختر العنوان وعدد الأسطر والزمن لكل لاعب ثم ابدأ القصة.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="md:col-span-2 space-y-3">
+              <label class="block text-sm text-white/80">عنوان القصة</label>
+              <input id="storyTitle" type="text"
+                class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"
+                placeholder="اكتب عنوان القصة (مثال: لغز المدينة المضيئة)" />
+            </div>
+            <div class="space-y-3">
+              <label class="block text-sm text-white/80">الوقت لكل لاعب</label>
+              <select id="storyTimerSelect"
+                class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+                <option value="15">15 ثانية</option>
+                <option value="30">30 ثانية</option>
+                <option value="60">دقيقة</option>
+                <option value="0">بدون وقت</option>
+              </select>
+            </div>
+            <div class="space-y-3">
+              <label class="block text-sm text-white/80">طول القصة</label>
+              <select id="storyLengthSelect"
+                class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60">
+                <option value="6">6 أسطر</option>
+                <option value="8">8 أسطر</option>
+                <option value="10">10 أسطر</option>
+                <option value="12">12 سطر</option>
+                <option value="open">طول مفتوح</option>
+              </select>
+            </div>
+          </div>
+          <button id="startStoryBtn"
+            class="w-full md:w-auto px-5 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 hover:opacity-95 shadow-glow font-bold">ابدأ
+            القصة</button>
+        </div>
+
+        <div id="storyWaiting" class="hidden glass rounded-2xl p-5 text-center text-white/70 text-sm">
+          بانتظار المضيف لبدء قصة جديدة...
+        </div>
+
+        <div id="storyPlay" class="hidden story-layout grid gap-4 md:grid-cols-[2fr,1fr]">
+          <div class="story-board glass rounded-2xl p-5 md:p-7 relative overflow-hidden">
+            <div class="story-board-header flex items-start justify-between gap-3 mb-5">
+              <div>
+                <div class="text-xs uppercase tracking-widest text-white/40 mb-1">Story Complete</div>
+                <h3 class="font-display text-2xl md:text-3xl" id="storyTitleShow">—</h3>
+              </div>
+              <div class="text-right">
+                <span class="story-chip" id="storyLinesMeta">0 / 0</span>
+              </div>
+            </div>
+            <ul id="storyLines" class="story-lines space-y-3 pr-1">
+              <li class="story-line story-line-base">
+                <span class="story-line-text">في يومٍ من الأيام كان في...</span>
+              </li>
+            </ul>
+            <div id="storyFinishedOverlay" class="story-finished hidden">
+              <div class="story-finished-word">النهاية</div>
+              <button id="storyReadButton" type="button" class="story-read-btn">اقرأ القصة</button>
+              <div id="storyAuthors" class="story-authors text-sm text-white/70"></div>
+            </div>
+
+          </div>
+
+          <div class="story-sidebar space-y-4">
+            <div class="glass rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-sm text-white/70">
+                <span>الدور الحالي</span>
+                <b id="storyTurnLabel">—</b>
+              </div>
+              <div id="storyTimerBlock" class="hidden flex items-center justify-between text-sm text-white/70">
+                <span>الوقت المتبقي</span>
+                <b id="storyTimer">—</b>
+              </div>
+              <div class="flex items-center justify-between text-sm text-white/70">
+                <span>السطر القادم</span>
+                <b id="storyNextPrompt">—</b>
+              </div>
+            </div>
+
+            <div id="storyInputWrap" class="story-input glass rounded-2xl p-4 space-y-3">
+              <label id="storyInputLabel" class="block text-sm text-white/80">أضف سطرًا للقصة</label>
+              <textarea id="storyInput" rows="3"
+                class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400/60"
+                placeholder="اكتب السطر هنا..."></textarea>
+              <button id="submitStoryLineBtn"
+                class="w-full px-4 py-2 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:opacity-95 shadow-glow">أضف
+                إلى القصة</button>
+              <p id="storyInputHint" class="text-xs text-white/50">الجملة يجب أن تحتوي على ثلاث كلمات على الأقل.</p>
+            </div>
+
+            <div id="storyHostControls" class="story-host hidden glass rounded-2xl p-4 space-y-2">
+              <button id="startStoryRoundBtn"
+                class="w-full px-4 py-2 rounded-xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:opacity-95 shadow-glow">ابدأ
+                الجولة</button>
+              <button id="nextStoryPlayerBtn"
+                class="w-full px-4 py-2 rounded-xl bg-gradient-to-l from-violet-500 to-fuchsia-600 hover:opacity-95 shadow-glow hidden">انتقل
+                إلى اللاعب التالي</button>
+              <button id="requestStoryFinalBtn"
+                class="w-full px-4 py-2 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 hidden">اطلب من
+                اللاعب التالي يضع ختام للقصة</button>
+              <button id="resetStoryBtn"
+                class="w-full px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hidden">ابدأ قصة
+                جديدة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hang Man Stage -->
+      <div id="hangmanStage" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 md:p-6 space-y-4">
+          <div class="grid md:grid-cols-[1.1fr,1fr] gap-4 items-start">
+            <div class="hangman-canvas-wrap">
+              <div id="hangmanSvgWrap" class="hangman-svg"></div>
+              <div class="hangman-attempts">المحاولات المتبقية: <b id="hangmanAttemptsLeft">-</b></div>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="text-xs text-white/60 mb-1">الكلمة</div>
+                <div id="hangmanWordMask" class="hangman-word">- - -</div>
+                <div id="hangmanWordReveal" class="text-sm text-white/70 mt-2"></div>
+              </div>
+              <div>
+                <div class="text-xs text-white/60 mb-1">حالة الجولة</div>
+                <div id="hangmanStatusText" class="hangman-status">بانتظار بدء الجولة...</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-white/60 mb-2">اختر حرفًا للتخمين</div>
+            <div id="hangmanKeyboard" class="hangman-keyboard"></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 md:p-6 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <h3 class="font-display text-lg">لوحة الترتيب</h3>
+            <span id="hangmanRoundResult" class="text-sm text-white/70"></span>
+          </div>
+          <div id="hangmanLeaderboard" class="grid md:grid-cols-2 gap-3"></div>
+          <div id="hangmanHostActions" class="flex flex-wrap gap-2 hidden">
+            <button id="hangmanNextRoundBtn"
+              class="px-4 py-2 rounded-xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:opacity-95 shadow-glow">بدء
+              جولة جديدة</button>
+            <button id="hangmanBackLobbyBtn"
+              class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15">العودة إلى اللوبي</button>
+            <button id="hangmanEndGameBtn"
+              class="px-4 py-2 rounded-xl bg-gradient-to-l from-rose-500 to-red-600 hover:opacity-95 shadow-glow">إنهاء
+              اللعبة</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="waitingNotice" class="glass rounded-2xl p-6 text-center hidden">
+        <h3 class="font-display text-lg mb-1">انضممت بنجاح إلى الجلسة</h3>
+        <p class="text-white/70">بانتظار المضيف لبدء الجولة الأولى…</p>
+      </div>
+
+      <div id="answerStage" class="glass rounded-2xl p-4 md:p-6">
+        <h3 class="font-display text-lg mb-3">إجاباتك</h3>
+        <div id="myInputs" class="grid gap-3"></div>
+        <p class="text-white/60 text-sm mt-3">بعد إنهاء جميع الخانات اضغط <b>كومبليت</b> لإيقاف الجولة للجميع.</p>
+      </div>
+
+      <div id="scoringStage" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 md:p-6 table-fixed-layout overflow-auto scrollbar">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-lg">مراجعة الإجابات وتقييم الدرجات</h3>
+            <span class="text-white/70 text-sm">اختر 0 / 5 / 10 لكل خانة في صفّك فقط.</span>
+          </div>
+          <div id="answersTableWrap" class="w-full min-w-[720px]"></div>
+        </div>
+        <div class="glass rounded-2xl p-4 md:p-6">
+          <h3 class="font-display text-lg mb-3">الترتيب الكلي</h3>
+          <div id="leaderboard" class="grid md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-[10px] text-white/50">
+    © Developed by: Ahmed Atef - All rights reserved
+  </footer>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50"></div>
+
+  <div id="storyReadView" class="story-read-view hidden">
+    <div class="story-read-card glass2">
+      <div class="story-read-header">
+        <h3 id="storyReadTitle" class="font-display text-2xl mb-2">عنوان القصة</h3>
+        <button id="closeStoryReadBtn" type="button" class="story-read-close" aria-label="اغلاق القراءة">×</button>
+      </div>
+      <div id="storyReadContent" class="story-read-content"></div>
+      <div class="story-read-footer">
+        <span class="story-read-end">النهاية</span>
+        <span id="storyReadAuthors" class="story-read-authors text-sm text-white/70"></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=4.4.4"></script>
+</body>
+
+</html>
